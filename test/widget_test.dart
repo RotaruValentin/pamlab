@@ -95,8 +95,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dr. Sonja Litel'));
       await tester.pumpAndSettle();
-      expect(find.text('Despre medic'), findsOneWidget);
-      await tester.tap(find.byTooltip('Programare nouă'));
+      expect(find.text('Appointment'), findsOneWidget);
+      await tester.ensureVisible(find.text('Book an Appointment'));
+      await tester.tap(find.text('Book an Appointment'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('booking-time')), findsOneWidget);
       expect(tester.takeException(), isNull);

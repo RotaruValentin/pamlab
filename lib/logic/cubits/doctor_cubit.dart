@@ -271,6 +271,7 @@ class DoctorCubit extends Cubit<DoctorState> {
       allDoctors: _allDoctors,
       filteredDoctors: list,
       userAppointments: _userAppointments,
+      appointmentDetails: _appData!.appointmentDetails,
       searchQuery: _currentSearchQuery,
       selectedCategory: _currentCategory,
       selectedSort: _currentSort,

@@ -16,10 +16,10 @@ class UserDataModel extends Equatable {
 
   factory UserDataModel.fromJson(Map<String, dynamic> json) {
     return UserDataModel(
-      name: json['name'] as String,
-      greeting: json['greeting'] as String,
-      subtitle: json['subtitle'] as String,
-      avatarUrl: json['avatarUrl'] as String,
+      name: json['name'] as String? ?? 'Jonathan',
+      greeting: json['greeting'] as String? ?? 'Hi, Jonathan',
+      subtitle: json['subtitle'] as String? ?? 'May you always be healthy!',
+      avatarUrl: json['avatarUrl'] as String? ?? 'assets/images/89fe31c79df8fb6bbfd99db1cb18960fb1e8e0e1.jpg',
     );
   }
 
@@ -49,9 +49,9 @@ class HealthServiceModel extends Equatable {
 
   factory HealthServiceModel.fromJson(Map<String, dynamic> json) {
     return HealthServiceModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      iconUrl: json['iconUrl'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      iconUrl: json['iconUrl'] as String? ?? '',
     );
   }
 
@@ -77,14 +77,14 @@ class AppointmentInfoModel extends Equatable {
   });
 
   factory AppointmentInfoModel.fromJson(Map<String, dynamic> json) {
-    final doc = json['doctor'] as Map<String, dynamic>;
+    final doc = (json['doctor'] as Map<String, dynamic>?) ?? {};
     return AppointmentInfoModel(
-      title: json['title'] as String,
-      date: json['date'] as String,
-      time: json['time'] as String,
-      doctorName: doc['name'] as String,
-      doctorSpecialty: doc['specialty'] as String,
-      doctorAvatarUrl: doc['avatarUrl'] as String,
+      title: json['title'] as String? ?? 'Appointment',
+      date: json['date'] as String? ?? '22 October, 2023',
+      time: json['time'] as String? ?? '08:00 AM - 10.30 AM',
+      doctorName: doc['name'] as String? ?? 'Dr. Richar Kandowen',
+      doctorSpecialty: doc['specialty'] as String? ?? 'Child Specialist',
+      doctorAvatarUrl: doc['avatarUrl'] as String? ?? 'assets/images/b2c4a43f717774019abce168bbc9c64bd993fc03.jpg',
     );
   }
 
@@ -112,8 +112,8 @@ class SlotModel extends Equatable {
 
   factory SlotModel.fromJson(Map<String, dynamic> json) {
     return SlotModel(
-      id: json['id'] as String,
-      label: json['label'] as String,
+      id: json['id'] as String? ?? '',
+      label: json['label'] as String? ?? '',
       selected: json['selected'] as bool? ?? false,
     );
   }
@@ -154,14 +154,14 @@ class AppointmentDetailsConfigModel extends Equatable {
   });
 
   factory AppointmentDetailsConfigModel.fromJson(Map<String, dynamic> json) {
-    final doc = json['doctor'] as Map<String, dynamic>? ?? {};
-    final actions = doc['actions'] as Map<String, dynamic>? ?? {};
-    final payment = json['payment'] as Map<String, dynamic>? ?? {};
-    final details = json['details'] as Map<String, dynamic>? ?? {};
-    final workingHours = json['workingHours'] as Map<String, dynamic>? ?? {};
-    final dateObj = json['date'] as Map<String, dynamic>? ?? {};
-    final mainActions = json['actions'] as Map<String, dynamic>? ?? {};
-    final bookBtn = mainActions['bookAppointment'] as Map<String, dynamic>? ?? {};
+    final doc = (json['doctor'] as Map<String, dynamic>?) ?? {};
+    final actions = (doc['actions'] as Map<String, dynamic>?) ?? {};
+    final payment = (json['payment'] as Map<String, dynamic>?) ?? {};
+    final details = (json['details'] as Map<String, dynamic>?) ?? {};
+    final workingHours = (json['workingHours'] as Map<String, dynamic>?) ?? {};
+    final dateObj = (json['date'] as Map<String, dynamic>?) ?? {};
+    final mainActions = (json['actions'] as Map<String, dynamic>?) ?? {};
+    final bookBtn = (mainActions['bookAppointment'] as Map<String, dynamic>?) ?? {};
 
     final whSlots = (workingHours['slots'] as List<dynamic>? ?? [])
         .map((s) => SlotModel.fromJson(s as Map<String, dynamic>))

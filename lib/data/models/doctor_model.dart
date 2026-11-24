@@ -61,16 +61,16 @@ class DoctorModel extends Equatable {
 
   factory DoctorModel.fromJson(Map<String, dynamic> json) {
     return DoctorModel(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      specialty: json['specialty'] as String,
+      id: json['id'] as String? ?? 'doctor-${DateTime.now().millisecondsSinceEpoch}',
+      name: json['name'] as String? ?? 'Dr. Specialist',
+      specialty: json['specialty'] as String? ?? 'General Practitioner',
       location: json['location'] as String? ?? 'Clinic, City',
-      distance: json['distance'] as String,
-      rating: (json['rating'] as num).toDouble(),
-      price: (json['price'] as num? ?? 100.0).toDouble(),
+      distance: json['distance'] as String? ?? 'Near you',
+      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
+      price: (json['price'] as num?)?.toDouble() ?? 100.0,
       formattedPrice: json['formattedPrice'] as String? ?? '\$100.00',
       dateAdded: json['dateAdded'] as String? ?? '2023-10-01',
-      avatarUrl: json['avatarUrl'] as String,
+      avatarUrl: json['avatarUrl'] as String? ?? 'assets/images/01f436c613286c966367ab1f69530875d55c8d0e.jpg',
       isFavorite: json['isFavorite'] as bool? ?? false,
       bio: json['bio'] as String? ?? 'Experienced specialist providing high quality patient care.',
     );

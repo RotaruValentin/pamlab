@@ -1,14 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/utils/appointment_format.dart';
+import '../../data/datasources/doctor_local_datasource.dart';
 import '../../data/models/app_data_model.dart';
 import '../../data/models/appointment_item_model.dart';
 import '../../data/models/doctor_model.dart';
-import '../../data/repositories/doctor_repository.dart';
 import '../../data/storage/app_storage.dart';
+import '../../domain/repositories/doctor_repository.dart';
 import 'doctor_state.dart';
 
 class DoctorCubit extends Cubit<DoctorState> {
   final DoctorRepository repository;
+  final DoctorLocalDataSource? localDataSource;
   final AppStorage storage;
   final DateTime Function() _now;
 
@@ -22,6 +24,7 @@ class DoctorCubit extends Cubit<DoctorState> {
 
   DoctorCubit({
     required this.repository,
+    this.localDataSource,
     AppStorage? storage,
     DateTime Function()? now,
   })  : storage = storage ?? LocalAppStorage(),
@@ -31,7 +34,7 @@ class DoctorCubit extends Cubit<DoctorState> {
   Future<void> fetchAppData() async {
     emit(DoctorLoading());
     try {
-      _appData = await repository.getAppData();
+      _appData = await repository.fetchFeedFromApi();
       _allDoctors = _appData!.doctors;
       _userData = _appData!.user;
 
@@ -55,8 +58,7 @@ class DoctorCubit extends Cubit<DoctorState> {
       }
 
       _applyFilterAndSort();
-    } catch (e, s) {
-      print('DEBUG fetchAppData error: $e\n$s');
+    } catch (e) {
       emit(DoctorError('A apărut o eroare la încărcarea datelor: $e'));
     }
   }

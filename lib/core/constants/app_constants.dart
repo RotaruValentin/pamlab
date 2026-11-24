@@ -1,5 +1,9 @@
 class AppConstants {
   static const String appTitle = 'Doctor Appointment';
+  
+  // Endpoints REST API de la server
+  static const String feedUrl = 'https://test-api-jlbn.onrender.com/lab2026/v2/feed';
+  static const String detailsUrl = 'https://test-api-jlbn.onrender.com/lab2026/v2/feed/details';
   static const String jsonAssetPath = 'assets/data/items.json';
 
   static const List<String> categories = [

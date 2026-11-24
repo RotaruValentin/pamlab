@@ -4,7 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/datasources/doctor_local_datasource.dart';
-import 'data/repositories/doctor_repository.dart';
+import 'data/datasources/doctor_remote_datasource.dart';
+import 'data/repositories/doctor_repository_impl.dart';
 import 'data/storage/app_storage.dart';
 import 'logic/cubits/doctor_cubit.dart';
 import 'presentation/screens/list_screen.dart';
@@ -20,12 +21,21 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1. Instanțiere Remote Data Source (REST API via HTTP) și Local DataSource
+    final remoteDataSource = DoctorRemoteDataSourceImpl();
     final localDataSource = DoctorLocalDataSourceImpl();
-    final doctorRepository = DoctorRepository(localDataSource: localDataSource);
+
+    // 2. Instanțiere Repository conform Clean Architecture
+    final doctorRepository = DoctorRepositoryImpl(
+      remoteDataSource: remoteDataSource,
+    );
 
     return BlocProvider(
-      create: (context) =>
-          DoctorCubit(repository: doctorRepository, storage: storage),
+      create: (context) => DoctorCubit(
+        repository: doctorRepository,
+        localDataSource: localDataSource,
+        storage: storage,
+      ),
       child: MaterialApp(
         title: 'MediCare',
         locale: const Locale('ro'),

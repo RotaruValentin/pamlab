@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pamlab/data/datasources/doctor_local_datasource.dart';
-import 'package:pamlab/data/repositories/doctor_repository.dart';
+import 'package:pamlab/data/datasources/doctor_remote_datasource.dart';
+import 'package:pamlab/data/repositories/doctor_repository_impl.dart';
 import 'package:pamlab/logic/cubits/doctor_cubit.dart';
 import 'package:pamlab/logic/cubits/doctor_state.dart';
 
@@ -12,7 +12,7 @@ void main() {
   late DoctorCubit cubit;
   final now = DateTime(2026, 10, 6, 12);
   DoctorCubit create() => DoctorCubit(
-    repository: DoctorRepository(localDataSource: DoctorLocalDataSourceImpl()),
+    repository: DoctorRepositoryImpl(remoteDataSource: DoctorRemoteDataSourceImpl()),
     storage: storage,
     now: () => now,
   );

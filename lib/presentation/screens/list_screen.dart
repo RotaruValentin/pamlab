@@ -110,12 +110,15 @@ class _ListScreenState extends State<ListScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Salut, ${state.user.name} 👋',
+                          state.user.greeting.isEmpty
+                              ? state.user.name
+                              : state.user.greeting,
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
-                        const Text('Ai grijă de tine, în ritmul tău.'),
+                        if (state.user.subtitle.isNotEmpty)
+                          Text(state.user.subtitle),
                       ],
                     ),
                   ),
@@ -188,12 +191,50 @@ class _ListScreenState extends State<ListScreen> {
                     onTap: () => openBooking(context),
                   ),
                 ),
+              const SectionTitle('Informații despre consultații'),
+              Card(
+                child: ListTile(
+                  leading: Portrait(
+                    state.appointment.doctorAvatarUrl,
+                    size: 44,
+                  ),
+                  title: Text(state.appointment.title),
+                  subtitle: Text(
+                    [
+                      state.appointment.doctorName,
+                      state.appointment.doctorSpecialty,
+                      state.appointment.date,
+                      state.appointment.time,
+                    ].where((text) => text.isNotEmpty).join(' · '),
+                  ),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const DetailsScreen.appointment(),
+                  ),
+                ),
+                child: const Text('Detalii consultație'),
+              ),
+              if (state.healthServices.isNotEmpty) ...[
+                const SectionTitle('Servicii medicale'),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final service in state.healthServices)
+                      Chip(label: Text(service.name)),
+                  ],
+                ),
+              ],
               const SectionTitle('Găsește un medic'),
               TextField(
                 controller: _search,
                 onChanged: cubit.searchDoctors,
                 decoration: InputDecoration(
-                  hintText: 'Nume, specialitate sau clinică',
+                  hintText:
+                      state.searchHint ?? 'Nume, specialitate sau clinică',
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _search.text.isEmpty
                       ? null
@@ -230,6 +271,12 @@ class _ListScreenState extends State<ListScreen> {
                 trailing: SortDropdown(
                   selectedSort: state.selectedSort,
                   onChanged: cubit.sortDoctors,
+                  hasRatings: state.allDoctors.any(
+                    (doctor) => doctor.rating != null,
+                  ),
+                  hasPrices: state.allDoctors.any(
+                    (doctor) => doctor.price != null,
+                  ),
                 ),
               ),
               if (state.searchQuery.isNotEmpty ||

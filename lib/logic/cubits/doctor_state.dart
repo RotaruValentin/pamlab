@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../../data/models/app_data_model.dart';
 import '../../data/models/appointment_item_model.dart';
 import '../../data/models/doctor_model.dart';
@@ -21,7 +22,7 @@ class DoctorSuccess extends DoctorState {
   final List<DoctorModel> allDoctors;
   final List<DoctorModel> filteredDoctors;
   final List<AppointmentItemModel> userAppointments;
-  final AppointmentDetailsConfigModel? appointmentDetails;
+  final String? searchHint;
   final String searchQuery;
   final String selectedCategory;
   final String selectedSort;
@@ -33,10 +34,10 @@ class DoctorSuccess extends DoctorState {
     required this.allDoctors,
     required this.filteredDoctors,
     required this.userAppointments,
-    this.appointmentDetails,
+    this.searchHint,
     this.searchQuery = '',
     this.selectedCategory = 'Toate',
-    this.selectedSort = 'rating_desc',
+    this.selectedSort = 'name_asc',
   });
 
   DoctorSuccess copyWith({
@@ -46,7 +47,7 @@ class DoctorSuccess extends DoctorState {
     List<DoctorModel>? allDoctors,
     List<DoctorModel>? filteredDoctors,
     List<AppointmentItemModel>? userAppointments,
-    AppointmentDetailsConfigModel? appointmentDetails,
+    String? searchHint,
     String? searchQuery,
     String? selectedCategory,
     String? selectedSort,
@@ -58,7 +59,7 @@ class DoctorSuccess extends DoctorState {
       allDoctors: allDoctors ?? this.allDoctors,
       filteredDoctors: filteredDoctors ?? this.filteredDoctors,
       userAppointments: userAppointments ?? this.userAppointments,
-      appointmentDetails: appointmentDetails ?? this.appointmentDetails,
+      searchHint: searchHint ?? this.searchHint,
       searchQuery: searchQuery ?? this.searchQuery,
       selectedCategory: selectedCategory ?? this.selectedCategory,
       selectedSort: selectedSort ?? this.selectedSort,
@@ -67,17 +68,17 @@ class DoctorSuccess extends DoctorState {
 
   @override
   List<Object?> get props => [
-        user,
-        appointment,
-        healthServices,
-        allDoctors,
-        filteredDoctors,
-        userAppointments,
-        appointmentDetails,
-        searchQuery,
-        selectedCategory,
-        selectedSort,
-      ];
+    user,
+    appointment,
+    healthServices,
+    allDoctors,
+    filteredDoctors,
+    userAppointments,
+    searchHint,
+    searchQuery,
+    selectedCategory,
+    selectedSort,
+  ];
 }
 
 class DoctorEmpty extends DoctorState {

@@ -99,10 +99,11 @@ class AppointmentCard extends StatelessWidget {
               children: [
                 Text('📅 ${appointmentDate(appointment.dateTime)}'),
                 Text('◷ ${appointmentTime(appointment.dateTime)}'),
-                Text(
-                  appointment.priceFormatted,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
+                if (appointment.priceFormatted.isNotEmpty)
+                  Text(
+                    appointment.priceFormatted,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
               ],
             ),
             const SizedBox(height: 12),

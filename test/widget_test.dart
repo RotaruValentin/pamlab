@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pamlab/domain/repositories/doctor_repository.dart';
 import 'package:pamlab/main.dart';
 
 import 'test_support.dart';
 
 void main() {
-  Future<void> launch(WidgetTester tester, {double width = 390}) async {
+  Future<void> launch(
+    WidgetTester tester, {
+    double width = 390,
+    DoctorRepository? repository,
+  }) async {
     tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.runAsync(() async {
-      await tester.pumpWidget(MyApp(storage: MemoryStorage()));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
+    await tester.pumpWidget(
+      MyApp(
+        storage: MemoryStorage(),
+        repository: repository ?? apiRepository(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -95,12 +102,60 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Dr. Sonja Litel'));
       await tester.pumpAndSettle();
-      expect(find.text('Appointment'), findsOneWidget);
-      await tester.ensureVisible(find.text('Book an Appointment'));
-      await tester.tap(find.text('Book an Appointment'));
+      expect(find.text('Detalii medic'), findsOneWidget);
+      expect(find.text('Dr.Upul'), findsNothing);
+      await tester.tap(find.text('Programează'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('booking-time')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('appointment page reads v2 details and supports retry', (
+    tester,
+  ) async {
+    final calls = <String>[];
+    var detailsStatus = 503;
+    final repository = apiRepository(
+      onRequest: (uri) => calls.add(uri.path),
+      statusFor: (uri) => uri.path.endsWith('/details') ? detailsStatus : 200,
+    );
+    await launch(tester, repository: repository);
+    expect(calls, ['/lab2026/v2/feed']);
+    expect(find.text('Hi, Jonathan'), findsOneWidget);
+
+    final detailsLink = find.text('Detalii consultație');
+    await tester.scrollUntilVisible(detailsLink, 280);
+    await tester.tap(detailsLink);
+    await tester.pumpAndSettle();
+    expect(find.text('Nu am putut încărca detaliile'), findsOneWidget);
+    expect(find.text('Dr.Upul'), findsNothing);
+
+    detailsStatus = 200;
+    await tester.tap(find.text('Încearcă din nou'));
+    await tester.pumpAndSettle();
+    expect(calls, [
+      '/lab2026/v2/feed',
+      '/lab2026/v2/feed/details',
+      '/lab2026/v2/feed/details',
+    ]);
+    expect(find.text('Dr.Upul'), findsOneWidget);
+    expect(find.text('Denteeth'), findsOneWidget);
+    expect(find.text('\$120.00'), findsOneWidget);
+    expect(find.text('11.00 AM'), findsOneWidget);
+    expect(find.text('Sun 4'), findsOneWidget);
+    await tester.tap(find.text('Book an Appointment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dr.Upul'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('save-booking')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Programări'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reprogramează'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dr.Upul'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

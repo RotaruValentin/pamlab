@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pamlab/data/datasources/doctor_remote_datasource.dart';
-import 'package:pamlab/data/repositories/doctor_repository_impl.dart';
 import 'package:pamlab/logic/cubits/doctor_cubit.dart';
 import 'package:pamlab/logic/cubits/doctor_state.dart';
 
@@ -12,7 +10,7 @@ void main() {
   late DoctorCubit cubit;
   final now = DateTime(2026, 10, 6, 12);
   DoctorCubit create() => DoctorCubit(
-    repository: DoctorRepositoryImpl(remoteDataSource: DoctorRemoteDataSourceImpl()),
+    repository: apiRepository(),
     storage: storage,
     now: () => now,
   );
@@ -25,6 +23,18 @@ void main() {
     await cubit.close();
   });
   DoctorSuccess data() => cubit.state as DoctorSuccess;
+
+  test('catalog uses only feed entries and preserves missing fields', () {
+    expect(data().allDoctors.map((doctor) => doctor.id), [
+      'doctor-001',
+      'doctor-002',
+    ]);
+    expect(data().allDoctors.first.price, isNull);
+    expect(data().allDoctors.first.rating, isNull);
+    expect(data().allDoctors.first.bio, isEmpty);
+    cubit.searchDoctors('Sigrid Port');
+    expect(data().filteredDoctors.single.id, 'doctor-002');
+  });
 
   test('books at arbitrary minute and persists appointments, favorites and profile across restart', () async {
     final doctor = data().allDoctors.first;
@@ -58,8 +68,8 @@ void main() {
       expect(data().filteredDoctors, isEmpty);
       cubit.resetFilters();
       expect(data().filteredDoctors.length, data().allDoctors.length);
-      cubit.filterByCategory('Ophthalmologist');
-      expect(data().filteredDoctors.single.specialty, 'Ophthalmologist');
+      cubit.filterByCategory('Dental Specialist');
+      expect(data().filteredDoctors.single.specialty, 'Dental Specialist');
     },
   );
 

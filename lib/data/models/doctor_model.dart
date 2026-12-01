@@ -6,8 +6,8 @@ class DoctorModel extends Equatable {
   final String specialty;
   final String location;
   final String distance;
-  final double rating;
-  final double price;
+  final double? rating;
+  final double? price;
   final String formattedPrice;
   final String dateAdded;
   final String avatarUrl;
@@ -61,18 +61,18 @@ class DoctorModel extends Equatable {
 
   factory DoctorModel.fromJson(Map<String, dynamic> json) {
     return DoctorModel(
-      id: json['id'] as String? ?? 'doctor-${DateTime.now().millisecondsSinceEpoch}',
-      name: json['name'] as String? ?? 'Dr. Specialist',
-      specialty: json['specialty'] as String? ?? 'General Practitioner',
-      location: json['location'] as String? ?? 'Clinic, City',
-      distance: json['distance'] as String? ?? 'Near you',
-      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
-      price: (json['price'] as num?)?.toDouble() ?? 100.0,
-      formattedPrice: json['formattedPrice'] as String? ?? '\$100.00',
-      dateAdded: json['dateAdded'] as String? ?? '2023-10-01',
-      avatarUrl: json['avatarUrl'] as String? ?? 'assets/images/01f436c613286c966367ab1f69530875d55c8d0e.jpg',
+      id: json['id'] as String,
+      name: json['name'] as String,
+      specialty: json['specialty'] as String? ?? '',
+      location: json['location'] as String? ?? '',
+      distance: json['distance'] as String? ?? '',
+      rating: (json['rating'] as num?)?.toDouble(),
+      price: (json['price'] as num?)?.toDouble(),
+      formattedPrice: json['formattedPrice'] as String? ?? '',
+      dateAdded: json['dateAdded'] as String? ?? '',
+      avatarUrl: json['avatarUrl'] as String? ?? '',
       isFavorite: json['isFavorite'] as bool? ?? false,
-      bio: json['bio'] as String? ?? 'Experienced specialist providing high quality patient care.',
+      bio: json['bio'] as String? ?? '',
     );
   }
 
@@ -95,17 +95,17 @@ class DoctorModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        specialty,
-        location,
-        distance,
-        rating,
-        price,
-        formattedPrice,
-        dateAdded,
-        avatarUrl,
-        isFavorite,
-        bio,
-      ];
+    id,
+    name,
+    specialty,
+    location,
+    distance,
+    rating,
+    price,
+    formattedPrice,
+    dateAdded,
+    avatarUrl,
+    isFavorite,
+    bio,
+  ];
 }

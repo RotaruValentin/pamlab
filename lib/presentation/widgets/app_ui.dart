@@ -40,7 +40,8 @@ Future<void> openBooking(
   AppointmentItemModel? appointment,
 }) async {
   final state = context.read<DoctorCubit>().state;
-  if (state is! DoctorSuccess || state.allDoctors.isEmpty) {
+  if (state is! DoctorSuccess ||
+      (state.allDoctors.isEmpty && doctor == null && appointment == null)) {
     notify(context, 'Așteaptă încărcarea medicilor.');
     return;
   }
@@ -96,20 +97,24 @@ class Portrait extends StatelessWidget {
   const Portrait(this.url, {super.key, this.size = 56});
   @override
   Widget build(BuildContext context) {
-    Widget fallback(BuildContext c, Object e, StackTrace? s) => Container(
-      color: Theme.of(c).colorScheme.primaryContainer,
+    final placeholder = Container(
+      color: Theme.of(context).colorScheme.primaryContainer,
       child: Icon(
         Icons.person_rounded,
         size: size * .55,
-        color: Theme.of(c).colorScheme.primary,
+        color: Theme.of(context).colorScheme.primary,
       ),
     );
+    Widget fallback(BuildContext _, Object error, StackTrace? stack) =>
+        placeholder;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox.square(
         dimension: size,
         child: url.startsWith('http')
             ? Image.network(url, fit: BoxFit.cover, errorBuilder: fallback)
+            : url.isEmpty
+            ? placeholder
             : Image.asset(url, fit: BoxFit.cover, errorBuilder: fallback),
       ),
     );

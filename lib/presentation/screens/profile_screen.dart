@@ -96,7 +96,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SectionTitle('Despre aplicație'),
             const Text(
-              'Medicii provin din catalogul demonstrativ. Profilul, favoritele și programările sunt salvate local. Rezervările nu sunt transmise unei clinici; nu se efectuează plăți sau apeluri medicale.',
+              'Catalogul medicilor este încărcat din API. Profilul, favoritele și programările sunt salvate local. Rezervările nu sunt transmise unei clinici; nu se efectuează plăți sau apeluri medicale.',
               style: TextStyle(height: 1.6),
             ),
           ],

@@ -108,7 +108,7 @@ class _BookingScreenState extends State<BookingScreen> {
       } else {
         final state = cubit.state as DoctorSuccess;
         await cubit.addAppointment(
-          doctor: state.allDoctors.firstWhere((d) => d.id == _doctorId),
+          doctor: _availableDoctors(state).firstWhere((d) => d.id == _doctorId),
           dateTime: _dateTime,
           notes: _notes.text,
         );
@@ -133,13 +133,28 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
+  List<DoctorModel> _availableDoctors(DoctorSuccess state) {
+    final doctor = widget.doctor;
+    if (doctor == null || state.allDoctors.any((d) => d.id == doctor.id)) {
+      return state.allDoctors;
+    }
+    return [...state.allDoctors, doctor];
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DoctorCubit>().state;
     if (state is! DoctorSuccess) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final doctor = state.allDoctors.firstWhere((d) => d.id == _doctorId);
+    final doctors = _availableDoctors(state);
+    final doctor = doctors.where((d) => d.id == _doctorId).firstOrNull;
+    final appointment = widget.appointment;
+    final name = doctor?.name ?? appointment!.doctorName;
+    final specialty = doctor?.specialty ?? appointment!.doctorSpecialty;
+    final price = doctor?.formattedPrice ?? appointment!.priceFormatted;
+    final avatar = doctor?.avatarUrl ?? appointment!.doctorAvatarUrl;
+    final location = doctor?.location ?? '';
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
@@ -198,50 +213,57 @@ class _BookingScreenState extends State<BookingScreen> {
                       'Alege medicul, ziua și ora care ți se potrivesc.',
                     ),
                     const SizedBox(height: 24),
-                    DropdownButtonFormField<String>(
-                      initialValue: _doctorId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Medicul'),
-                      items: state.allDoctors
-                          .map(
-                            (d) => DropdownMenuItem(
-                              value: d.id,
-                              child: Text(
-                                d.name,
-                                overflow: TextOverflow.ellipsis,
+                    if (appointment == null)
+                      DropdownButtonFormField<String>(
+                        initialValue: _doctorId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Medicul'),
+                        items: doctors
+                            .map(
+                              (d) => DropdownMenuItem(
+                                value: d.id,
+                                child: Text(
+                                  d.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: _saving || widget.appointment != null
-                          ? null
-                          : (value) => setState(() {
-                              _doctorId = value!;
-                              _error = null;
-                            }),
-                    ),
+                            )
+                            .toList(),
+                        onChanged: _saving
+                            ? null
+                            : (value) => setState(() {
+                                _doctorId = value!;
+                                _error = null;
+                              }),
+                      )
+                    else
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Medicul'),
+                        subtitle: Text(name),
+                      ),
                     const SizedBox(height: 16),
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
-                            Portrait(doctor.avatarUrl),
+                            Portrait(avatar),
                             const SizedBox(width: 16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    doctor.specialty,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium,
-                                  ),
-                                  Text(doctor.location),
-                                  Text(
-                                    'Cost consultație: ${doctor.formattedPrice}',
-                                  ),
+                                  if (specialty.isNotEmpty)
+                                    Text(
+                                      specialty,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium,
+                                    ),
+                                  if (location.isNotEmpty) Text(location),
+                                  if (price.isNotEmpty)
+                                    Text('Cost consultație: $price'),
                                 ],
                               ),
                             ),

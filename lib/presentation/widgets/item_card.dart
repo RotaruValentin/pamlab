@@ -44,7 +44,9 @@ class ItemCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        doctor.location,
+                        doctor.distance.isEmpty
+                            ? doctor.location
+                            : doctor.distance,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
@@ -69,12 +71,15 @@ class ItemCard extends StatelessWidget {
               spacing: 12,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
-                Text(' ${doctor.rating}'),
-                Text(
-                  doctor.formattedPrice,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
+                if (doctor.rating case final rating?) ...[
+                  const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+                  Text('$rating'),
+                ],
+                if (doctor.formattedPrice.isNotEmpty)
+                  Text(
+                    doctor.formattedPrice,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 TextButton.icon(
                   onPressed: () => openBooking(context, doctor: doctor),
                   icon: const Icon(Icons.calendar_month, size: 18),

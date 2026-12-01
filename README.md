@@ -9,12 +9,12 @@ Aplicație Flutter pentru explorarea unui catalog de medici și organizarea cons
 - Reprogramare, notițe, anulare cu confirmare și rezervare din nou.
 - Agenda separă programările viitoare, trecute și anulate. Pagina principală afișează următoarea consultație.
 - Validarea momentelor din trecut și a două consultații programate exact la aceeași oră.
-- Căutare după nume, specialitate sau clinică, filtre dinamice și sortare după nume, evaluare sau preț.
+- Căutare după nume, specialitate sau locație, cu filtre dinamice și sortare după câmpurile disponibile.
 - Favorite și editarea numelui din profil.
 - Salvarea profilului, favoritelor și programărilor pe dispozitiv prin shared_preferences; pe web, în stocarea browserului.
 - Interfață în română, temă luminoasă/întunecată conform sistemului și layout adaptabil.
 
-Catalogul din `assets/data/items.json` este demonstrativ. Aplicația nu transmite rezervările unei clinici și nu încasează plăți. Pentru confirmări clinice, chat sau apeluri reale este necesar un backend și integrarea serviciilor respective. Datele locale se pierd dacă se șterg datele aplicației/browserului.
+Catalogul este preluat din [feed](https://test-api-jlbn.onrender.com/lab2026/v2/feed). Fișa disponibilă din pagina principală este preluată din [feed/details](https://test-api-jlbn.onrender.com/lab2026/v2/feed/details). Aplicația nu transmite rezervările unei clinici și nu încasează plăți. Pentru confirmări clinice, chat sau apeluri reale este necesar un backend și integrarea serviciilor respective. Datele locale se pierd dacă se șterg datele aplicației/browserului.
 
 ## Pornire
 
